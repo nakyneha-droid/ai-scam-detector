@@ -1,119 +1,192 @@
 <script>
-var b64=null,mime=null,rep="",mRec=null,chunks=[],isRec=false;
-window.onload=function(){var k=localStorage.getItem("gemini_api_key");if(k)document.getElementById("key").value=k;drawLogs()};
+var b64 = null, mime = null, rep = "", mRec = null, chunks = new Array(), isRec = false;
 
-function fillDemo(n){
-  var d={
-    1:"URGENT: CBI & Mumbai Police issued e-notice against you. Call +92-300-8492011 immediately or face Digital Arrest.",
-    2:"Dear Customer, your SBI YONO KYC is BLOCKED. Update OTP urgently at http://bit.ly",
-    3:"Download RTO_Challan.apk from http://parivahan-fine.xyz or run powershell eval(base64_decode('test'))",
-    4:"नमस्ते भाई, आज शाम 6 बजे भिलाई सिविक सेंटर में मिलते हैं।"
-  };
-  document.getElementById("txt").value=d[n];
+window.onload = function() {
+  var k = localStorage.getItem("gemini_api_key");
+  if (k) document.getElementById("key").value = k;
+  drawLogs();
+};
+
+function fillDemo(n) {
+  var text = "";
+  if (n === 1) text = "URGENT: CBI & Mumbai Police issued e-notice against you. Call +92-300-8492011 immediately or face Digital Arrest.";
+  if (n === 2) text = "Dear Customer, your SBI YONO KYC is BLOCKED. Update OTP urgently at http://bit.ly";
+  if (n === 3) text = "Download RTO_Challan.apk from http://parivahan-fine.xyz or run powershell eval(base64_decode('test'))";
+  if (n === 4) text = "नमस्ते भाई, आज शाम 6 बजे भिलाई सिविक सेंटर में मिलते हैं।";
+  document.getElementById("txt").value = text;
 }
 
-function loadFile(){
-  var f=document.getElementById("file").files[0];
-  if(!f)return;
-  mime=f.type||"text/plain";
-  document.getElementById("fInfo").innerText="✅ फाइल तैयार है: "+f.name;
-  var r=new FileReader();
-  r.onloadend=function(){var a=r.result.split(",");b64=a.length>1?a[1]:null};
+function loadFile() {
+  var files = document.getElementById("file").files;
+  if (!files || files.length === 0) return;
+  var f = files.item(0);
+  mime = f.type || "text/plain";
+  document.getElementById("fInfo").innerText = "✅ फाइल तैयार है: " + f.name;
+  var r = new FileReader();
+  r.onloadend = function() {
+    var parts = r.result.split(",");
+    b64 = parts.length > 1 ? parts.pop() : null;
+  };
   r.readAsDataURL(f);
 }
 
-async function recMic(){
-  var box=document.getElementById("mic"),mt=document.getElementById("mTxt");
-  if(!isRec){
-    try{
-      var s=await navigator.mediaDevices.getUserMedia({audio:true});
-      mRec=new MediaRecorder(s);chunks=[];
-      mRec.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data)};
-      mRec.onstop=function(){
-        var bl=new Blob(chunks,{type:"audio/webm"});mime="audio/webm";
-        var r=new FileReader();
-        r.onloadend=function(){var a=r.result.split(",");b64=a.length>1?a[1]:null;document.getElementById("fInfo").innerText="🎙️ ऑडियो रिकॉर्ड हो गया! अब स्कैन दबाएं।"};
+async function recMic() {
+  var box = document.getElementById("mic"), mt = document.getElementById("mTxt");
+  if (!isRec) {
+    try {
+      var s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mRec = new MediaRecorder(s);
+      chunks = new Array();
+      mRec.ondataavailable = function(e) { if (e.data.size > 0) chunks.push(e.data); };
+      mRec.onstop = function() {
+        var bl = new Blob(chunks, { type: "audio/webm" });
+        mime = "audio/webm";
+        var r = new FileReader();
+        r.onloadend = function() {
+          var parts = r.result.split(",");
+          b64 = parts.length > 1 ? parts.pop() : null;
+          document.getElementById("fInfo").innerText = "🎙️ ऑडियो रिकॉर्ड हो गया! अब स्कैन दबाएं।";
+        };
         r.readAsDataURL(bl);
-        s.getTracks().forEach(function(t){t.stop()});
+        s.getTracks().forEach(function(t) { t.stop(); });
       };
-      mRec.start();isRec=true;box.classList.add("rec");mt.innerText="⏹️ रिकॉर्डिंग रोकें";
-    }catch(e){alert("माइक की अनुमति नहीं मिली: "+e.message)}
-  }else{
-    mRec.stop();isRec=false;box.classList.remove("rec");mt.innerText="🎙️ लाइव कॉल रिकॉर्ड";
+      mRec.start();
+      isRec = true;
+      box.classList.add("rec");
+      mt.innerText = "⏹️ रिकॉर्डिंग रोकें";
+    } catch (e) {
+      alert("माइक की अनुमति नहीं मिली: " + e.message);
+    }
+  } else {
+    mRec.stop();
+    isRec = false;
+    box.classList.remove("rec");
+    mt.innerText = "🎙️ लाइव कॉल रिकॉर्ड";
   }
 }
 
-async function scan(){
-  var t=document.getElementById("txt").value.trim(),k=document.getElementById("key").value.trim(),btn=document.getElementById("go");
-  if(!t&&!b64){alert("कृपया पहले कुछ लिखें या ऊपर Quick Test बटन दबाएं!");return}
-  if(k)localStorage.setItem("gemini_api_key",k);
-  btn.disabled=true;btn.innerText="⏳ जांच हो रही है...";
-  if(k){
-    try{
-      var p='Analyze for cyber scam, deepfake, phishing, or malware. Reply ONLY valid JSON without markdown: {"score":85,"verdict":"🚨 हाई रिस्क: साइबर स्कैम","desc":"सरल हिंदी में 2-3 वाक्यों में कारण और बचाव लिखें।"}';
-      var pts=[{text:p+"\nInput: "+t}];
-      if(b64)pts.push({inline_data:{mime_type:mime,data:b64}});
-      var host=['generativelanguage','googleapis','com'].join('.');
-      var u='https://'+host+'/v1beta/models/gemini-2.5-flash:generateContent?key='+k;
-      var res=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:pts}]})});
-      var data=await res.json();
-      if(data.error)throw new Error(data.error.message);
-      var raw=data.candidates[0].content.parts[0].text.replace(/```json|```/g,"").trim();
-      var j=JSON.parse(raw);
-      show(j.score,j.verdict,j.desc);
-    }catch(e){
-      alert("AI Error: "+e.message+"\nऑफलाइन स्कैन चलाया जा रहा है।");
+async function scan() {
+  var t = document.getElementById("txt").value.trim();
+  var k = document.getElementById("key").value.trim();
+  var btn = document.getElementById("go");
+
+  if (!t && !b64) {
+    alert("कृपया पहले कुछ लिखें या ऊपर Quick Test बटन दबाएं!");
+    return;
+  }
+
+  if (k) localStorage.setItem("gemini_api_key", k);
+  btn.disabled = true;
+  btn.innerText = "⏳ जांच हो रही है...";
+
+  if (k) {
+    try {
+      var p = 'Analyze for cyber scam, deepfake, phishing, or malware. Reply ONLY valid JSON without markdown: {"score":85,"verdict":"🚨 हाई रिस्क: साइबर स्कैम","desc":"सरल हिंदी में 2-3 वाक्यों में कारण और बचाव लिखें।"}';
+      var pts = new Array();
+      pts.push({ text: p + "\nInput: " + t });
+      if (b64) pts.push({ inline_data: { mime_type: mime, data: b64 } });
+
+      var host = "https://googleapis.com";
+      var path = "/v1beta/models/gemini-2.5-flash:generateContent?key=";
+      var u = "https://" + host + path + k;
+
+      var res = await fetch(u, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: Array.of({ parts: pts }) })
+      });
+
+      var data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      var cand = data.candidates.shift();
+      var part = cand.content.parts.shift();
+      var raw = part.text.replace(/```json|```/g, "").trim();
+      var j = JSON.parse(raw);
+      show(j.score, j.verdict, j.desc);
+    } catch (e) {
+      alert("AI Error: " + e.message + "\nऑफलाइन स्कैन चलाया जा रहा है।");
       offline(t);
     }
-  }else{
+  } else {
     offline(t);
   }
-  btn.disabled=false;btn.innerText="⚡ डीप साइबर स्कैन शुरू करें";
+
+  btn.disabled = false;
+  btn.innerText = "⚡ डीप साइबर स्कैन शुरू करें";
 }
 
-function offline(t){
-  if(!t){show(50,"🔑 API Key चाहिए","ऑडियो/वीडियो स्कैन के लिए ऊपर Gemini API Key डालें।");return}
-  var l=t.toLowerCase(),s=0,f=[];
-  var w=["urgent","blocked","kyc","e-notice","cbi","police","digital arrest","bit.ly","tinyurl","otp",".apk",".exe","eval(","powershell","http://"];
-  for(var i=0;i<w.length;i++){if(l.indexOf(w[i])!==-1){s+=25;f.push(w[i])}}
-  if(/(\+92|\+855|\+84)/.test(t)){s+=30;f.push("विदेशी स्कैम नंबर")}
-  s=Math.min(100,s);
-  var v=s>=60?"🚨 हाई रिस्क खतरा":(s>=25?"⚡ संदिग्ध लिंक/मैसेज":"✅ सुरक्षित प्रतीत होता है");
-  var d=f.length>0?"खतरनाक संकेत पकड़े गए: <b>"+f.join(", ")+"</b>। ऐसे किसी भी लिंक पर क्लिक न करें और न ही OTP/पैसे भेजें।":"इस टेक्स्ट में कोई सीधा खतरा या फ़िशिंग पैटर्न नहीं मिला।";
-  show(s,v,d);
+function offline(t) {
+  if (!t) {
+    show(50, "🔑 API Key चाहिए", "ऑडियो/वीडियो स्कैन के लिए ऊपर Gemini API Key डालें।");
+    return;
+  }
+  var l = t.toLowerCase();
+  var s = 0;
+  var f = new Array();
+  var words = "urgent|blocked|kyc|e-notice|cbi|police|digital arrest|bit.ly|tinyurl|otp|.apk|.exe|eval(|powershell|http://".split("|");
+
+  words.forEach(function(word) {
+    if (l.indexOf(word) !== -1) {
+      s += 25;
+      f.push(word);
+    }
+  });
+
+  if (/(\+92|\+855|\+84)/.test(t)) {
+    s += 30;
+    f.push("विदेशी स्कैम नंबर");
+  }
+
+  s = Math.min(100, s);
+  var v = s >= 60 ? "🚨 हाई रिस्क खतरा" : (s >= 25 ? "⚡ संदिग्ध लिंक/मैसेज" : "✅ सुरक्षित प्रतीत होता है");
+  var d = f.length > 0
+    ? "खतरनाक संकेत पकड़े गए: <b>" + f.join(", ") + "</b>। ऐसे किसी भी लिंक पर क्लिक न करें और न ही OTP/पैसे भेजें।"
+    : "इस टेक्स्ट में कोई सीधा खतरा या फ़िशिंग पैटर्न नहीं मिला।";
+
+  show(s, v, d);
 }
 
-function show(s,v,d){
-  document.getElementById("out").style.display="block";
-  document.getElementById("vTitle").innerText=v;
-  document.getElementById("vScore").innerText=s+"%";
-  document.getElementById("vDesc").innerHTML=d;
-  var c=s>=60?"#ef4444":(s>=25?"#f59e0b":"#10b981");
-  document.getElementById("vTitle").style.color=c;
-  document.getElementById("vScore").style.color=c;
-  var bar=document.getElementById("vBar");
-  bar.style.width=s+"%";
-  bar.style.background=c;
-  rep="🛡️ *AI Cyber Shield रिपोर्ट*\n*परिणाम:* "+v+" ("+s+"% Risk)\n*विवरण:* "+d.replace(/<[^>]*>?/gm,"");
-  var raw=localStorage.getItem("cs_logs");
-  var lg=raw?JSON.parse(raw):[];
-  lg.unshift({v:v,s:s});
-  localStorage.setItem("cs_logs",JSON.stringify(lg.slice(0,5)));
+function show(s, v, d) {
+  document.getElementById("out").style.display = "block";
+  document.getElementById("vTitle").innerText = v;
+  document.getElementById("vScore").innerText = s + "%";
+  document.getElementById("vDesc").innerHTML = d;
+
+  var c = s >= 60 ? "#ef4444" : (s >= 25 ? "#f59e0b" : "#10b981");
+  document.getElementById("vTitle").style.color = c;
+  document.getElementById("vScore").style.color = c;
+
+  var bar = document.getElementById("vBar");
+  bar.style.width = s + "%";
+  bar.style.background = c;
+
+  rep = "🛡️ *AI Cyber Shield रिपोर्ट*\n*परिणाम:* " + v + " (" + s + "% Risk)\n*विवरण:* " + d.replace(/<[^>]*>?/gm, "");
+
+  var raw = localStorage.getItem("cs_logs");
+  var lg = raw ? JSON.parse(raw) : new Array();
+  lg.unshift({ v: v, s: s });
+  localStorage.setItem("cs_logs", JSON.stringify(lg.slice(0, 5)));
   drawLogs();
 }
 
-function sendWA(){
-  if(!rep)return;
-  var wa=['api','whatsapp','com'].join('.');
-  window.open('https://'+wa+'/send?text='+encodeURIComponent(rep),'_blank');
+function sendWA() {
+  if (!rep) return;
+  var wa = "https://whatsapp.com";
+  window.open("https://" + wa + "/send?text=" + encodeURIComponent(rep), "_blank");
 }
 
-function drawLogs(){
-  var raw=localStorage.getItem("cs_logs");
-  var lg=raw?JSON.parse(raw):[];
-  var el=document.getElementById("logs");
-  if(lg.length===0){el.innerHTML='<div style="margin-top:6px;color:#64748b">कोई रिकॉर्ड नहीं है।</div>';return}
-  el.innerHTML=lg.map(function(x){return '<div class="item"><span>'+x.v+'</span><b>'+x.s+'%</b></div>'}).join("");
+function drawLogs() {
+  var raw = localStorage.getItem("cs_logs");
+  var lg = raw ? JSON.parse(raw) : new Array();
+  var el = document.getElementById("logs");
+  if (lg.length === 0) {
+    el.innerHTML = '<div style="margin-top:6px;color:#64748b">कोई रिकॉर्ड नहीं है।</div>';
+    return;
+  }
+  el.innerHTML = lg.map(function(x) {
+    return '<div class="item"><span>' + x.v + '</span><b>' + x.s + '%</b></div>';
+  }).join("");
 }
 </script>
 </body>
