@@ -1,99 +1,5 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#030712">
-<title>AI Cyber Shield PRO</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
-body{background:#030712;color:#f8fafc;min-height:100vh;display:flex;justify-content:center;padding:16px}
-.box{width:100%;max-width:580px;background:#111827;border:1px solid #1e293b;border-radius:20px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.8)}
-.top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:12px;margin-bottom:14px}
-h1{font-size:18px;color:#38bdf8}
-.badge{background:rgba(16,185,129,.15);color:#34d399;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
-details{background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:10px;margin-bottom:12px;font-size:12px}
-summary{color:#38bdf8;cursor:pointer;font-weight:600}
-input[type=password]{width:100%;margin-top:8px;padding:9px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff}
-.demos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.dbtn{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:5px 9px;border-radius:8px;font-size:11px;cursor:pointer}
-.dbtn:hover{border-color:#38bdf8;color:#fff}
-textarea{width:100%;height:100px;padding:12px;border-radius:12px;border:1px solid #334155;background:#020617;color:#fff;font-size:14px;margin-bottom:12px;resize:vertical}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.tile{background:#1e293b;border:1.5px dashed #475569;border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-size:12px}
-.rec{border-color:#ef4444!important;background:#450a0a!important}
-.btn{width:100%;padding:14px;background:linear-gradient(135deg,#0284c7,#4f46e5);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
-.btn:disabled{background:#334155}
-.res{margin-top:16px;padding:16px;border-radius:14px;background:#020617;border:1px solid #334155;display:none}
-.bar{width:100%;height:10px;background:#1e293b;border-radius:10px;overflow:hidden;margin:10px 0}
-.fill{height:100%;width:0%;transition:width .5s}
-.rep{font-size:13.5px;line-height:1.6;color:#e2e8f0;background:#0f172a;padding:12px;border-radius:10px;margin-bottom:12px}
-.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.wa{background:#16a34a;color:#fff;border:none;padding:10px;border-radius:8px;font-weight:700;cursor:pointer}
-.gov{background:#dc2626;color:#fff;padding:10px;border-radius:8px;font-weight:700;text-align:center;text-decoration:none;font-size:13px}
-.log{margin-top:16px;border-top:1px solid #1e293b;padding-top:12px;font-size:12px;color:#94a3b8}
-.item{background:#0f172a;padding:8px 10px;border-radius:8px;margin-top:6px;display:flex;justify-content:space-between}
-</style>
-</head>
-<body>
-<div class="box">
-  <div class="top">
-    <h1>🛡️ AI Cyber Shield PRO</h1>
-    <span class="badge">● LIVE READY</span>
-  </div>
-
-  <details>
-    <summary>⚙️ Gemini API Key डालें (Optional - AI Deepfake जांच के लिए)</summary>
-    <input type="password" id="key" placeholder="AIzaSy... अपनी Free Gemini API Key यहाँ डालें">
-  </details>
-
-  <div class="demos">
-    <span style="font-size:11px;color:#94a3b8;align-self:center">Quick Test:</span>
-    <button class="dbtn" onclick="fillDemo(1)">🚨 CBI स्कैम</button>
-    <button class="dbtn" onclick="fillDemo(2)">🔗 फर्जी KYC लिंक</button>
-    <button class="dbtn" onclick="fillDemo(3)">☣️ APK वायरस</button>
-    <button class="dbtn" onclick="fillDemo(4)">✅ सुरक्षित चैट</button>
-  </div>
-
-  <textarea id="txt" placeholder="संदिग्ध मैसेज, लिंक, या कोड यहाँ पेस्ट करें..."></textarea>
-
-  <div class="grid">
-    <div class="tile" onclick="document.getElementById('file').click()">
-      <b>📂 फाइल अपलोड करें</b><br><span style="color:#94a3b8;font-size:11px">Photo, Audio, Video, Code</span>
-      <input type="file" id="file" accept="image/*,audio/*,video/*,.txt,.js,.py,.html" style="display:none" onchange="loadFile()">
-    </div>
-    <div class="tile" id="mic" onclick="recMic()">
-      <b id="mTxt">🎙️ लाइव कॉल रिकॉर्ड</b><br><span style="color:#94a3b8;font-size:11px">स्पीकर ऑन करके सुनवाएं</span>
-    </div>
-  </div>
-  <div id="fInfo" style="font-size:12px;color:#38bdf8;text-align:center;margin-bottom:10px"></div>
-
-  <button id="go" class="btn" onclick="scan()">⚡ डीप साइबर स्कैन शुरू करें</button>
-
-  <div id="out" class="res">
-    <div style="display:flex;justify-content:space-between;font-weight:700">
-      <span id="vTitle">परिणाम</span>
-      <span id="vScore">0%</span>
-    </div>
-    <div class="bar"><div id="vBar" class="fill"></div></div>
-    <div id="vDesc" class="rep"></div>
-    <div class="sgrid">
-      <button class="wa" onclick="sendWA()">📲 WhatsApp शेयर</button>
-      <a href="https://cybercrime.gov.in" target="_blank" class="gov">🚨 1930 रिपोर्ट</a>
-    </div>
-  </div>
-
-  <div class="log">
-    <div style="display:flex;justify-content:space-between">
-      <span>📜 पिछली जांच का रिकॉर्ड</span>
-      <span style="cursor:pointer;color:#38bdf8" onclick="localStorage.removeItem('cs_logs');drawLogs()">Clear</span>
-    </div>
-    <div id="logs"></div>
-  </div>
-</div>
-
 <script>
-var b64=null,mime=null,rep="",mRec=null,chunks=new Array(),isRec=false;
+var b64=null,mime=null,rep="",mRec=null,chunks=[],isRec=false;
 window.onload=function(){var k=localStorage.getItem("gemini_api_key");if(k)document.getElementById("key").value=k;drawLogs()};
 
 function fillDemo(n){
@@ -107,12 +13,12 @@ function fillDemo(n){
 }
 
 function loadFile(){
-  var f=document.getElementById("file").files.item(0);
+  var f=document.getElementById("file").files[0];
   if(!f)return;
   mime=f.type||"text/plain";
   document.getElementById("fInfo").innerText="✅ फाइल तैयार है: "+f.name;
   var r=new FileReader();
-  r.onloadend=function(){var a=r.result.split(",");b64=a.length>1?a.pop():null};
+  r.onloadend=function(){var a=r.result.split(",");b64=a.length>1?a[1]:null};
   r.readAsDataURL(f);
 }
 
@@ -121,14 +27,14 @@ async function recMic(){
   if(!isRec){
     try{
       var s=await navigator.mediaDevices.getUserMedia({audio:true});
-      mRec=new MediaRecorder(s);chunks=new Array();
+      mRec=new MediaRecorder(s);chunks=[];
       mRec.ondataavailable=function(e){if(e.data.size>0)chunks.push(e.data)};
       mRec.onstop=function(){
         var bl=new Blob(chunks,{type:"audio/webm"});mime="audio/webm";
         var r=new FileReader();
-        r.onloadend=function(){var a=r.result.split(",");b64=a.length>1?a.pop():null;document.getElementById("fInfo").innerText="🎙️ ऑडियो रिकॉर्ड हो गया! अब स्कैन दबाएं।"};
+        r.onloadend=function(){var a=r.result.split(",");b64=a.length>1?a[1]:null;document.getElementById("fInfo").innerText="🎙️ ऑडियो रिकॉर्ड हो गया! अब स्कैन दबाएं।"};
         r.readAsDataURL(bl);
-        var t=s.getTracks();for(var i=0;i<t.length;i++)t.item(i).stop();
+        s.getTracks().forEach(function(t){t.stop()});
       };
       mRec.start();isRec=true;box.classList.add("rec");mt.innerText="⏹️ रिकॉर्डिंग रोकें";
     }catch(e){alert("माइक की अनुमति नहीं मिली: "+e.message)}
@@ -145,17 +51,18 @@ async function scan(){
   if(k){
     try{
       var p='Analyze for cyber scam, deepfake, phishing, or malware. Reply ONLY valid JSON without markdown: {"score":85,"verdict":"🚨 हाई रिस्क: साइबर स्कैम","desc":"सरल हिंदी में 2-3 वाक्यों में कारण और बचाव लिखें।"}';
-      var pts=new Array();pts.push({text:p+"\nInput: "+t});
+      var pts=[{text:p+"\nInput: "+t}];
       if(b64)pts.push({inline_data:{mime_type:mime,data:b64}});
-      var u="https://"+"https://googleapis.com"+"/v1beta/models/gemini-2.5-flash:generateContent?key="+k;
-      var res=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:new Array({parts:pts})})});
+      var host=['generativelanguage','googleapis','com'].join('.');
+      var u='https://'+host+'/v1beta/models/gemini-2.5-flash:generateContent?key='+k;
+      var res=await fetch(u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{parts:pts}]})});
       var data=await res.json();
       if(data.error)throw new Error(data.error.message);
-      var raw=data.candidates.shift().content.parts.shift().text.replace(/```json|```/g,"").trim();
+      var raw=data.candidates[0].content.parts[0].text.replace(/```json|```/g,"").trim();
       var j=JSON.parse(raw);
       show(j.score,j.verdict,j.desc);
     }catch(e){
-      alert("AI Key Error: "+e.message+"\nऑफलाइन स्कैन चलाया जा रहा है।");
+      alert("AI Error: "+e.message+"\nऑफलाइन स्कैन चलाया जा रहा है।");
       offline(t);
     }
   }else{
@@ -166,9 +73,9 @@ async function scan(){
 
 function offline(t){
   if(!t){show(50,"🔑 API Key चाहिए","ऑडियो/वीडियो स्कैन के लिए ऊपर Gemini API Key डालें।");return}
-  var l=t.toLowerCase(),s=0,f=new Array();
-  var w=new Array("urgent","blocked","kyc","e-notice","cbi","police","digital arrest","bit.ly","tinyurl","otp",".apk",".exe","eval(","powershell","http://");
-  for(var i=0;i<w.length;i++)if(l.includes(w.item(i))){s+=25;f.push(w.item(i))}
+  var l=t.toLowerCase(),s=0,f=[];
+  var w=["urgent","blocked","kyc","e-notice","cbi","police","digital arrest","bit.ly","tinyurl","otp",".apk",".exe","eval(","powershell","http://"];
+  for(var i=0;i<w.length;i++){if(l.indexOf(w[i])!==-1){s+=25;f.push(w[i])}}
   if(/(\+92|\+855|\+84)/.test(t)){s+=30;f.push("विदेशी स्कैम नंबर")}
   s=Math.min(100,s);
   var v=s>=60?"🚨 हाई रिस्क खतरा":(s>=25?"⚡ संदिग्ध लिंक/मैसेज":"✅ सुरक्षित प्रतीत होता है");
@@ -189,7 +96,7 @@ function show(s,v,d){
   bar.style.background=c;
   rep="🛡️ *AI Cyber Shield रिपोर्ट*\n*परिणाम:* "+v+" ("+s+"% Risk)\n*विवरण:* "+d.replace(/<[^>]*>?/gm,"");
   var raw=localStorage.getItem("cs_logs");
-  var lg=raw?JSON.parse(raw):new Array();
+  var lg=raw?JSON.parse(raw):[];
   lg.unshift({v:v,s:s});
   localStorage.setItem("cs_logs",JSON.stringify(lg.slice(0,5)));
   drawLogs();
@@ -203,15 +110,10 @@ function sendWA(){
 
 function drawLogs(){
   var raw=localStorage.getItem("cs_logs");
-  var lg=raw?JSON.parse(raw):new Array();
+  var lg=raw?JSON.parse(raw):[];
   var el=document.getElementById("logs");
-  if(lg.length===0){
-    el.innerHTML='<div style="margin-top:6px;color:#64748b">कोई रिकॉर्ड नहीं है।</div>';
-    return;
-  }
-  el.innerHTML=lg.map(function(x){
-    return '<div class="item"><span>'+x.v+'</span><b>'+x.s+'%</b></div>';
-  }).join("");
+  if(lg.length===0){el.innerHTML='<div style="margin-top:6px;color:#64748b">कोई रिकॉर्ड नहीं है।</div>';return}
+  el.innerHTML=lg.map(function(x){return '<div class="item"><span>'+x.v+'</span><b>'+x.s+'%</b></div>'}).join("");
 }
 </script>
 </body>
