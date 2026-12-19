@@ -111,7 +111,7 @@ if(ak)await runAI(ak,tx,b64,mime,mode);else runOff(tx);bt.disabled=false;bt.inne
 async function runAI(ak,tx,b6,mm,md){
 try{var pr='You are an elite Cyber Forensics & AI Security Analyst in India. Analyze the input for: 1. AI Voice Cloning & Deepfakes. 2. Phishing Links, Digital Arrest scams, UPI fraud. 3. Malware/Code. Mode: '+md.toUpperCase()+'. Respond ONLY in valid JSON with NO markdown: {"risk_score":85,"threat_type":"AI Voice Clone / Phishing / Malware / Safe","verdict":"🚨 हाई रिस्क: AI स्कैम/डीपफेक","explanation":"सरल हिंदी में 3-4 वाक्यों में कारण और बचाव लिखें।"}';
 var pts=new Array();pts.push({text:pr+"\n\nInput: "+tx});if(b6)pts.push({inline_data:{mime_type:mm,data:b6}});
-var ep="https://googleapis.com"+ak;
+var ep="https://"+"https://googleapis.com"+"/v1beta/models/gemini-2.5-flash:generateContent?key="+ak;
 var r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:new Array({parts:pts})})});
 var d=await r.json();if(d.error)throw new Error(d.error.message);
 var raw=d.candidates.shift().content.parts.shift().text.replace(/```json|```/g,"").trim(),res=JSON.parse(raw);
