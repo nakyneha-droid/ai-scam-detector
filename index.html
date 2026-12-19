@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Scam & Link Detector</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .box { background: #1e293b; padding: 25px; border-radius: 12px; width: 90%; max-width: 450px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        h2 { margin-top: 0; color: #38bdf8; }
+        textarea { width: 100%; height: 110px; padding: 10px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; margin-top: 15px; background: #0284c7; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; }
+        button:hover { background: #0369a1; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; font-size: 15px; line-height: 1.5; }
+        .danger { background: #450a0a; border: 1px solid #ef4444; color: #fca5a5; }
+        .safe { background: #052e16; border: 1px solid #22c55e; color: #86efac; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>🛡️ AI Scam & Phishing Checker</h2>
+    <p style="font-size: 13px; color: #94a3b8;">कोई भी संदिग्ध मैसेज, सरकारी नोटिस या लिंक नीचे पेस्ट करें:</p>
+    <textarea id="inputText" placeholder="उदाहरण: आपका बैंक अकाउंट ब्लॉक होने वाला है, तुरंत इस लिंक पर क्लिक करें..."></textarea>
+    <button onclick="checkScam()">जांच करें (Scan Now)</button>
+    <div id="resultBox" class="result"></div>
+</div>
+
+<script>
+function checkScam() {
+    const text = document.getElementById("inputText").value.toLowerCase();
+    const resultBox = document.getElementById("resultBox");
+    
+    if (!text.trim()) {
+        alert("कृपया जांचने के लिए कोई टेक्स्ट या लिंक डालें!");
+        return;
+    }
+
+    // खतरनाक पैटर्न और स्कैम कीवर्ड्स
+    const redFlags = [
+        "urgent", "account blocked", "kyc update", "e-notice", "cbi", "police", 
+        "lottery", "win", "prize", "bit.ly", "tinyurl", "free", "otp", "pin", 
+        "click here", "तुरंत", "ब्लॉक", "इनाम", "लॉटरी", "नोटिस", "apk"
+    ];
+
+    let foundFlags = redFlags.filter(word => text.includes(word));
+    
+    // संदिग्ध लिंक चेक करना (http बिना https के या अनजान डोमेन)
+    const hasHttp = text.includes("http://");
+    const hasShortLink = text.includes("bit.ly") || text.includes("tinyurl") || text.includes("t.co");
+
+    resultBox.style.display = "block";
+
+    if (foundFlags.length > 0 || hasHttp || hasShortLink) {
+        resultBox.className = "result danger";
+        resultBox.innerHTML = `<strong>⚠️ सावधान! यह स्कैम या फिशिंग हो सकता है।</strong><br><br>
+        <strong>खतरे के संकेत:</strong> ${foundFlags.length > 0 ? foundFlags.join(", ") : "असुरक्षित या शॉर्ट लिंक"}<br>
+        <strong>सलाह:</strong> इस लिंक पर क्लिक न करें और न ही कोई OTP/जानकारी दें।`;
+    } else {
+        resultBox.className = "result safe";
+        resultBox.innerHTML = `<strong>✅ यह सामान्य लग रहा है।</strong><br><br>
+        इसमें कोई आम स्कैम कीवर्ड नहीं मिला, फिर भी अनजान व्यक्ति को पैसे या OTP न भेजें।`;
+    }
+}
+</script>
+
+</body>
+</html>
