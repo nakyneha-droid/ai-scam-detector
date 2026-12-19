@@ -111,7 +111,8 @@ if(ak)await runAI(ak,tx,b64,mime,mode);else runOff(tx);bt.disabled=false;bt.inne
 async function runAI(ak,tx,b6,mm,md){
 try{var pr='You are an elite Cyber Forensics & AI Security Analyst in India. Analyze the input for: 1. AI Voice Cloning & Deepfakes. 2. Phishing Links, Digital Arrest scams, UPI fraud. 3. Malware/Code. Mode: '+md.toUpperCase()+'. Respond ONLY in valid JSON with NO markdown: {"risk_score":85,"threat_type":"AI Voice Clone / Phishing / Malware / Safe","verdict":"🚨 हाई रिस्क: AI स्कैम/डीपफेक","explanation":"सरल हिंदी में 3-4 वाक्यों में कारण और बचाव लिखें।"}';
 var pts=new Array();pts.push({text:pr+"\n\nInput: "+tx});if(b6)pts.push({inline_data:{mime_type:mm,data:b6}});
-var ep="https://"+"https://googleapis.com"+"/v1beta/models/gemini-2.5-flash:generateContent?key="+ak;
+    var host = ['generativelanguage', 'googleapis', 'com'].join('.');
+var ep = 'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent?key=' + ak;
 var r=await fetch(ep,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:new Array({parts:pts})})});
 var d=await r.json();if(d.error)throw new Error(d.error.message);
 var raw=d.candidates.shift().content.parts.shift().text.replace(/```json|```/g,"").trim(),res=JSON.parse(raw);
@@ -135,7 +136,7 @@ document.getElementById("rLbl").innerText=vd;document.getElementById("rPct").inn
 var cln=ex.replace(/<[^>]*>?/gm,''); repTxt="🛡️ *AI Cyber Shield रिपोर्ट*\n*परिणाम:* "+vd+" ("+sc+"% Risk)\n*श्रेणी:* "+tt+"\n*विश्लेषण:* "+cln+"\nजांच करें: https://github.io";
 var col=sc>=65?"#ef4444":(sc>=30?"#f59e0b":"#10b981");rg.style.borderColor=col;document.getElementById("rPct").style.color=col;
 setTimeout(function(){fl.style.width=sc+"%";fl.style.backgroundColor=col},50)}
-function shareWA(){if(!repTxt)return;window.open("https://whatsapp.com"+encodeURIComponent(repTxt),'_blank')}
+function shareWA(){if(!repTxt)return;var waHost=['api','whatsapp','com'].join('.');window.open('https://'+waHost+'/send?text='+encodeURIComponent(repTxt),'_blank')}
 function addLog(vd,sc,tp){var raw=localStorage.getItem("cyber_shield_logs"),lg=raw?JSON.parse(raw):new Array();lg.unshift({t:new Date().toLocaleString('hi-IN',{dateStyle:'short',timeStyle:'short'}),v:vd,s:sc,p:tp});localStorage.setItem("cyber_shield_logs",JSON.stringify(lg.slice(0,5)));showLog()}
 function showLog(){var ls=document.getElementById("hList"),raw=localStorage.getItem("cyber_shield_logs"),lg=raw?JSON.parse(raw):new Array();if(lg.length===0){ls.innerHTML='<div style="font-size:12px;color:#64748b;text-align:center;padding:8px">अभी कोई पिछला रिकॉर्ड नहीं है।</div>';return}ls.innerHTML=lg.map(function(i){var c=i.s>=65?'#ef4444':(i.s>=30?'#f59e0b':'#10b981');return'<div class="lcard"><div><div style="font-weight:700;color:#f1f5f9">'+i.v+' ('+i.s+'%)</div><div style="color:#94a3b8;font-size:11px;margin-top:2px">'+i.p+' • '+i.t+'</div></div><span style="color:'+c+';font-size:16px">●</span></div>'}).join("")}
 function clrLog(){localStorage.removeItem("cyber_shield_logs");showLog()}
